@@ -3,103 +3,92 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#111827">
-  <title>225系 新快速 車内案内シミュレーター</title>
+  <meta name="theme-color" content="#111111">
+  <title>225系 WESTビジョン シミュレーター</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header class="page-header">
+  <header class="app-header">
     <div>
-      <p class="eyebrow">WEST JAPAN RAILWAY · 225 SERIES</p>
-      <h1>225系 車内案内シミュレーター</h1>
-      <p class="sub">JR神戸線・JR京都線 ／ 新快速 姫路 → 大阪</p>
+      <p class="eyebrow">JR WEST · 225 SERIES · WEST VISION</p>
+      <h1>225系 WESTビジョン シミュレーター</h1>
+      <p class="subtitle">JR神戸線・JR京都線 ／ 新快速・大阪行き</p>
     </div>
-    <span class="version">試作版 0.1</span>
+    <span class="version">試作版 0.2</span>
   </header>
 
   <main>
-    <section class="display-section" aria-label="車内案内表示">
-      <div class="display-frame">
-        <div class="display-top">
-          <div class="route-brand"><span class="jr-mark">JR</span><span id="routeName">JR神戸線</span></div>
-          <div class="service">新快速 <small>SPECIAL RAPID</small></div>
-          <div class="destination"><small>行先 / DESTINATION</small><strong id="destination">大阪</strong></div>
-        </div>
+    <section class="preview-wrap" aria-label="車内案内表示器プレビュー">
+      <div class="bezel">
+        <div class="display" id="display">
+          <section class="top-panel">
+            <div class="service-line">
+              <span class="line-symbol" id="lineSymbol">A</span>
+              <span class="service-name" id="serviceName">新快速</span>
+              <span class="destination" id="destination">大阪 ゆき</span>
+              <span class="car-number"><strong id="carNumber">5</strong><small>号車</small></span>
+            </div>
+            <div class="now-line">
+              <span class="now-label" id="nowLabel">ただいま</span>
+              <span class="station-code" id="currentCode">A85</span>
+              <strong class="current-large" id="currentLarge">姫路</strong>
+            </div>
+          </section>
 
-        <div class="screen">
-          <div class="screen-heading">
-            <span id="screenTitle">次は　加古川</span>
-            <span class="screen-en" id="screenTitleEn">Next: Kakogawa</span>
-          </div>
-          <div class="station-track" id="stationTrack"></div>
-          <div class="screen-bottom">
-            <div><span class="tiny-label">まもなく</span><strong id="nextStation">加古川</strong><span id="nextStationEn">Kakogawa</span></div>
-            <div class="direction-arrow">▶</div>
-          </div>
-        </div>
-
-        <div class="display-footer">
-          <span>この電車は 新快速 大阪行きです。</span>
-          <span>For Osaka</span>
+          <section class="route-panel">
+            <div class="route-map" id="routeMap" aria-label="停車駅路線図"></div>
+            <div class="transfer-area" id="transferArea"></div>
+          </section>
         </div>
       </div>
-      <p class="disclaimer">※実車の表示内容・意匠を参考にした自主制作の再現イメージです。JR西日本の公式コンテンツではありません。</p>
+      <p class="disclaimer">※個人制作の非公式シミュレーターです。JR西日本の公式コンテンツではありません。表示器の構造を参考に独自実装しています。</p>
     </section>
 
-    <section class="controls">
-      <div class="control-heading">
-        <div><p class="eyebrow">TRAIN OPERATION</p><h2>運転操作</h2></div>
-        <span class="status" id="status">停車中</span>
+    <section class="operation panel">
+      <div class="section-title">
+        <div><span class="eyebrow">TRAIN OPERATION</span><h2>列車の状態</h2></div>
+        <span class="state-pill" id="statePill">停車中</span>
       </div>
-      <div class="current-info">
+      <div class="operation-grid">
         <div><span>現在駅</span><strong id="currentStation">姫路</strong></div>
-        <div><span>次の停車駅</span><strong id="followingStation">加古川</strong></div>
-        <div><span>停車駅番号</span><strong id="stationCount">1 / 9</strong></div>
+        <div><span>次の停車駅</span><strong id="nextStation">加古川</strong></div>
+        <div><span>進行状況</span><strong id="progress">1 / 9</strong></div>
       </div>
       <div class="button-row">
-        <button class="secondary" id="prevBtn">◀ 前の駅</button>
-        <button class="primary" id="nextBtn">次の駅 ▶</button>
+        <button id="previousStation" class="secondary">前の駅</button>
+        <button id="previousState" class="secondary">前の状態</button>
+        <button id="nextState" class="secondary">次の状態</button>
+        <button id="nextStationButton" class="primary">次の駅</button>
       </div>
       <div class="button-row">
-        <button class="primary" id="playBtn">▶ 自動進行</button>
-        <button class="secondary" id="stopBtn">■ 停止</button>
-        <button class="secondary" id="resetBtn">↺ 始発に戻す</button>
+        <button id="autoButton" class="primary">▶ 自動進行</button>
+        <button id="stopButton" class="secondary">■ 停止</button>
+        <button id="resetButton" class="secondary">↺ 始発に戻す</button>
       </div>
-      <label class="speed-label" for="speed">自動進行間隔 <output id="speedValue">5秒</output></label>
-      <input id="speed" type="range" min="2" max="15" value="5">
+      <label class="range-label" for="interval">表示切替間隔 <output id="intervalValue">4.0</output> 秒</label>
+      <input id="interval" type="range" min="1" max="12" step="0.5" value="4">
+      <p class="hint">「次の状態」は、停車中・発車・走行中・到着の表示を順番に切り替えます。「次の駅」は停車駅を進めます。</p>
     </section>
 
-    <section class="settings">
-      <div class="control-heading">
-        <div><p class="eyebrow">DISPLAY SETTINGS</p><h2>表示設定</h2></div>
-      </div>
-      <div class="setting-grid">
-        <label>表示言語
-          <select id="language">
-            <option value="ja">日本語</option>
-            <option value="kana">ひらがな</option>
-            <option value="en">English</option>
-          </select>
-        </label>
-        <label>路線表示
-          <select id="routeSelect">
-            <option>JR神戸線</option>
-            <option>JR京都線</option>
-          </select>
-        </label>
-        <label>行先
-          <input id="destinationInput" value="大阪" maxlength="12">
-        </label>
+    <section class="settings panel">
+      <div class="section-title"><div><span class="eyebrow">DISPLAY SETTINGS</span><h2>表示・列車設定</h2></div></div>
+      <div class="settings-grid">
+        <label>種別<select id="serviceSelect"><option>新快速</option><option>快速</option><option>普通</option></select></label>
+        <label>行先<input id="destinationInput" value="大阪" maxlength="12"></label>
+        <label>号車番号<select id="carSelect"><option>1</option><option>2</option><option>3</option><option>4</option><option selected>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option></select></label>
+        <label>表示言語<select id="language"><option value="ja">日本語</option><option value="kana">ひらがな</option><option value="en">English</option></select></label>
+        <label>路線記号<input id="lineInput" value="A" maxlength="2"></label>
+        <label>路線カラー<input id="colorInput" type="color" value="#0076b9"></label>
       </div>
       <details>
-        <summary>停車駅データを編集する</summary>
-        <p class="help">1行に「駅名,よみ,英語,駅番号」を入力してください。停車駅の順番で並べます。</p>
+        <summary>停車駅データを編集</summary>
+        <p class="hint">1行に「駅名,よみ,英語,駅番号」を入力します。姫路から大阪へ向かう順番で記入してください。</p>
         <textarea id="stationEditor" rows="10" spellcheck="false"></textarea>
-        <button class="secondary" id="applyStations">駅データを反映</button>
+        <button id="applyStations" class="secondary">駅データを反映</button>
       </details>
     </section>
   </main>
-  <footer>個人制作の非公式シミュレーター · GitHub Pages対応</footer>
+  <footer>Unofficial fan-made simulator · Not affiliated with JR West</footer>
   <script src="app.js"></script>
 </body>
 </html>
