@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111827">
+  <title>225系 新快速 車内案内シミュレーター</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="page-header">
+    <div>
+      <p class="eyebrow">WEST JAPAN RAILWAY · 225 SERIES</p>
+      <h1>225系 車内案内シミュレーター</h1>
+      <p class="sub">JR神戸線・JR京都線 ／ 新快速 姫路 → 大阪</p>
+    </div>
+    <span class="version">試作版 0.1</span>
+  </header>
+
+  <main>
+    <section class="display-section" aria-label="車内案内表示">
+      <div class="display-frame">
+        <div class="display-top">
+          <div class="route-brand"><span class="jr-mark">JR</span><span id="routeName">JR神戸線</span></div>
+          <div class="service">新快速 <small>SPECIAL RAPID</small></div>
+          <div class="destination"><small>行先 / DESTINATION</small><strong id="destination">大阪</strong></div>
+        </div>
+
+        <div class="screen">
+          <div class="screen-heading">
+            <span id="screenTitle">次は　加古川</span>
+            <span class="screen-en" id="screenTitleEn">Next: Kakogawa</span>
+          </div>
+          <div class="station-track" id="stationTrack"></div>
+          <div class="screen-bottom">
+            <div><span class="tiny-label">まもなく</span><strong id="nextStation">加古川</strong><span id="nextStationEn">Kakogawa</span></div>
+            <div class="direction-arrow">▶</div>
+          </div>
+        </div>
+
+        <div class="display-footer">
+          <span>この電車は 新快速 大阪行きです。</span>
+          <span>For Osaka</span>
+        </div>
+      </div>
+      <p class="disclaimer">※実車の表示内容・意匠を参考にした自主制作の再現イメージです。JR西日本の公式コンテンツではありません。</p>
+    </section>
+
+    <section class="controls">
+      <div class="control-heading">
+        <div><p class="eyebrow">TRAIN OPERATION</p><h2>運転操作</h2></div>
+        <span class="status" id="status">停車中</span>
+      </div>
+      <div class="current-info">
+        <div><span>現在駅</span><strong id="currentStation">姫路</strong></div>
+        <div><span>次の停車駅</span><strong id="followingStation">加古川</strong></div>
+        <div><span>停車駅番号</span><strong id="stationCount">1 / 9</strong></div>
+      </div>
+      <div class="button-row">
+        <button class="secondary" id="prevBtn">◀ 前の駅</button>
+        <button class="primary" id="nextBtn">次の駅 ▶</button>
+      </div>
+      <div class="button-row">
+        <button class="primary" id="playBtn">▶ 自動進行</button>
+        <button class="secondary" id="stopBtn">■ 停止</button>
+        <button class="secondary" id="resetBtn">↺ 始発に戻す</button>
+      </div>
+      <label class="speed-label" for="speed">自動進行間隔 <output id="speedValue">5秒</output></label>
+      <input id="speed" type="range" min="2" max="15" value="5">
+    </section>
+
+    <section class="settings">
+      <div class="control-heading">
+        <div><p class="eyebrow">DISPLAY SETTINGS</p><h2>表示設定</h2></div>
+      </div>
+      <div class="setting-grid">
+        <label>表示言語
+          <select id="language">
+            <option value="ja">日本語</option>
+            <option value="kana">ひらがな</option>
+            <option value="en">English</option>
+          </select>
+        </label>
+        <label>路線表示
+          <select id="routeSelect">
+            <option>JR神戸線</option>
+            <option>JR京都線</option>
+          </select>
+        </label>
+        <label>行先
+          <input id="destinationInput" value="大阪" maxlength="12">
+        </label>
+      </div>
+      <details>
+        <summary>停車駅データを編集する</summary>
+        <p class="help">1行に「駅名,よみ,英語,駅番号」を入力してください。停車駅の順番で並べます。</p>
+        <textarea id="stationEditor" rows="10" spellcheck="false"></textarea>
+        <button class="secondary" id="applyStations">駅データを反映</button>
+      </details>
+    </section>
+  </main>
+  <footer>個人制作の非公式シミュレーター · GitHub Pages対応</footer>
+  <script src="app.js"></script>
+</body>
+</html>
